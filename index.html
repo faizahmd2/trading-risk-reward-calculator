@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="https://faizweb.in/favicon.ico" />
+    <title>Trading Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #387ed1;
+            --success: #00d09c;
+            --danger: #eb5b3c;
+            --warning: #ffc107;
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 10px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--dark);
+            color: #fff;
+            padding: 18px 20px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, .1);
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .content {
+            padding: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            grid-column: span 12;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: var(--dark);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .muted {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 12px;
+        }
+
+        .col-6 {
+            grid-column: span 6;
+        }
+
+        .col-4 {
+            grid-column: span 4;
+        }
+
+        .col-3 {
+            grid-column: span 3;
+        }
+
+        .col-8 {
+            grid-column: span 8;
+        }
+
+        .col-12 {
+            grid-column: span 12;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(56, 126, 209, .1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(56, 126, 209, .35);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .chipbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .chipbar button {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--primary);
+            background: #fff;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .chipbar button:hover,
+        .chipbar button.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, .12);
+            border-radius: 8px;
+            padding: 12px;
+            backdrop-filter: blur(8px);
+        }
+
+        .result-item .label {
+            font-size: 12px;
+            opacity: .9;
+            margin-bottom: 4px;
+        }
+
+        .result-item .value {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .profit {
+            color: #00ffcc;
+        }
+
+        .loss {
+            color: #ffd1c7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #111;
+            text-align: right;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .alert-danger {
+            background: #fee;
+            color: var(--danger);
+            border: 1px solid #fcc;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffebc0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        details {
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        details>summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #333;
+        }
+
+        details[open] {
+            background: #fafbff;
+        }
+
+        .preset-amounts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .preset-amounts button {
+            padding: 6px 12px;
+            border: 1px solid var(--primary);
+            background: #fff;
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .preset-amounts button:hover,
+        .preset-amounts button.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .auto-indicator {
+            font-size: 11px;
+            color: var(--success);
+            margin-left: 4px;
+        }
+
+        .chipbar button.hide {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .col-6 {
+                grid-column: span 12;
+            }
+
+            .col-4 {
+                grid-column: span 6;
+            }
+
+            .col-3 {
+                grid-column: span 6;
+            }
+
+            .col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .preset-amounts {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- <div class="header">
+      <h1>📊 Intraday Risk/Reward Calculator</h1>
+      <div class="pill">Accurate P&L with Zerodha charges</div>
+    </div> -->
+        <div class="content">
+            <div class="grid">
+                <!-- Inputs -->
+                <div class="card col-6">
+                    <!-- <h3>💰 Investment Amount</h3> -->
+                    <div class="row">
+                        <div class="col-12">
+                            <label>Stock Price (₹) <span style="color: red;">*</span></label>
+                            <input id="entry" type="number" step="1" value="" oninput="updateChipBarActive('entry')" placeholder="Stock Price..." />
+                        </div>
+                        <div class="col-6">
+                            <label>Amount to Invest (₹) <span style="color: red;">*</span></label>
+                            <input id="investAmount" type="number" value="5000" placeholder="e.g., 5000" />
+                        </div>
+                        <div class="col-6">
+                            <label>Quantity (optional)</label>
+                            <input id="qtyManual" type="number" placeholder="auto calculated" oninput="calculate()" />
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top:14px;">🔢 Trade Setup</h3>
+                    <div class="row">
+                        <div class="col-6">
+                            <label>Leverage (MIS)</label>
+                            <select id="leverage" onchange="calculate()">
+                                <option value="1" selected>1x (CNC)</option>
+                                <option value="3">3x</option>
+                                <option value="5">5x</option>
+                                <option value="7">7x</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label>Slippage per side (₹)</label>
+                            <input id="slippage" type="number" step="0.01" value="0.05" oninput="calculate()" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <label>Stop Loss (₹) <span class="auto-indicator" id="slAuto">Auto: -1%</span></label>
+                            <input id="stop" type="number" step="0.05" value="" oninput="calculate()" />
+                            <div class="chipbar sl-chipbar">
+                                <button onclick="setStopByPercent(0.5)">-0.5%</button>
+                                <button onclick="setStopByPercent(1)">-1%</button>
+                                <button onclick="setStopByPercent(2)">-2%</button>
+                                <button onclick="setStopByPercent(3)">-3%</button>
+                                <button class="hide custom">0%</button>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label>Target (₹) <span class="auto-indicator" id="tgtAuto">Auto: 1:2 RR</span></label>
+                            <input id="target" type="number" step="0.05" value="" oninput="calculate()" />
+                            <div class="chipbar tgt-chipbar">
+                                <button onclick="setTargetByRR(1.5)">1:1.5</button>
+                                <button onclick="setTargetByRR(2)">1:2</button>
+                                <button onclick="setTargetByRR(3)">1:3</button>
+                                <button onclick="setTargetByRR(5)">1:5</button>
+                                <button class="hide custom">0</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                        <button class="btn btn-primary" onclick="calculate('submit')">🔄 Recalculate</button>
+                        <button class="btn btn-outline" onclick="resetForm()">🔄 Reset</button>
+                    </div>
+
+                    <details style="margin-top:14px;">
+                        <summary>📋 Zerodha Charges (editable)</summary>
+                        <div class="muted" style="margin:6px 0 10px;">These defaults match Zerodha intraday equity
+                            rates. Edit if your broker differs.</div>
+                        <div class="row">
+                            <div class="col-4">
+                                <label>Brokerage max / leg (₹)</label>
+                                <input id="chg_broker_max" type="number" value="20" oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>Brokerage rate (of turnover)</label>
+                                <input id="chg_broker_rate" type="number" step="0.0001" value="0.0003"
+                                    oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>STT on sell</label>
+                                <input id="chg_stt_sell" type="number" step="0.00001" value="0.00025"
+                                    oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>Exchange charges (turnover)</label>
+                                <input id="chg_exchange" type="number" step="0.000001" value="0.0000345"
+                                    oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>GST (on brokerage + exchange)</label>
+                                <input id="chg_gst" type="number" step="0.01" value="0.18" oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>Stamp duty on buy</label>
+                                <input id="chg_stamp_buy" type="number" step="0.000001" value="0.00003"
+                                    oninput="calculate()" />
+                            </div>
+                            <div class="col-4">
+                                <label>SEBI charges (turnover)</label>
+                                <input id="chg_sebi" type="number" step="0.000001" value="0.000001"
+                                    oninput="calculate()" />
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Outputs -->
+                <div class="card col-6">
+                    <h3>📊 Position Analysis</h3>
+                    <div id="alerts"></div>
+                    <div class="result-box" style="margin-top:10px;">
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <div class="label">Quantity</div>
+                                <div class="value" id="out_qty">0</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Position Value</div>
+                                <div class="value">₹<span id="out_pos">0</span></div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Breakeven</div>
+                                <div class="value">₹<span id="out_be">0</span></div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Available Margin</div>
+                                <div class="value">₹<span id="out_margin">0</span></div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Net Profit @Target</div>
+                                <div class="value profit">₹<span id="out_net_target">0</span></div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Net Loss @SL</div>
+                                <div class="value loss">₹<span id="out_net_sl">0</span></div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Risk : Reward</div>
+                                <div class="value" id="out_rr">—</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="label">Total Charges</div>
+                                <div class="value">₹<span id="out_chg">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top:16px;">📈 Price Move Simulation</h3>
+                    <div id="simWrap" class="card" style="padding:0; border:none; box-shadow:none;">
+                        <table id="simTable">
+                            <thead>
+                                <tr>
+                                    <th>Move</th>
+                                    <th>Price</th>
+                                    <th>Gross P&L</th>
+                                    <th>Est. Charges</th>
+                                    <th>Net P&L</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ----- Global State -----
+        let currentSettings = {
+            investAmount: 5000,
+            leverage: 1,
+            slippage: 0.05,
+            charges: {
+                brokerMax: 20,
+                brokerRate: 0.0003,
+                sttSell: 0.00025,
+                exchange: 0.0000345,
+                gst: 0.18,
+                stampBuy: 0.00003,
+                sebi: 0.000001
+            }
+        };
+
+        // ----- DOM helpers -----
+        const el = id => document.getElementById(id);
+        const fmt0 = n => Number(n || 0).toFixed(0);
+        const fmt2 = n => Number(n || 0).toFixed(2);
+
+        // ----- Charges engine (round-trip intraday equity) -----
+        function calcCharges(buyPx, sellPx, qty) {
+            const { brokerMax, brokerRate, sttSell, exchange, gst, stampBuy, sebi } = currentSettings.charges;
+            const buyVal = buyPx * qty;
+            const sellVal = sellPx * qty;
+            const turn = buyVal + sellVal;
+
+            const brBuy = Math.min(brokerMax, buyVal * brokerRate);
+            const brSell = Math.min(brokerMax, sellVal * brokerRate);
+            const brokerage = brBuy + brSell;
+
+            const stt = sellVal * sttSell; // sell side
+            const exch = turn * exchange;
+            const gstAmt = (brokerage + exch) * gst;
+            const stamp = buyVal * stampBuy; // buy side
+            const sebiAmt = turn * sebi;
+
+            const total = brokerage + stt + exch + gstAmt + stamp + sebiAmt;
+            return { brokerage, stt, exch, gstAmt, stamp, sebiAmt, total };
+        }
+
+        function updateChipBarActive(type) {
+            if (!(+el('entry').value)) return;
+            const slRange = [0.5, 1, 2, 3];
+            const tgtRange = [1.5, 2, 3, 5];
+
+            document.querySelectorAll('.sl-chipbar button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tgt-chipbar button').forEach(btn => btn.classList.remove('active'));
+            const entry = +el('entry').value;
+
+            if(entry && type === 'entry') {
+                const autoStop = entry * 0.99;
+                el('stop').value = parseFloat(autoStop.toFixed(2));
+
+                const risk = entry - autoStop;
+                const autoTarget = entry + (risk * 2);
+                el('target').value = parseFloat(autoTarget.toFixed(2));
+            }
+
+            const stop = +el('stop').value;
+            const target = +el('target').value;
+
+            if (entry && stop) {
+                const slPct = parseFloat(((entry - stop) / entry * 100).toFixed(2));
+                let perct = slRange.find(v => v == slPct);
+                if (perct) {
+                    document.querySelector(`button[onclick="setStopByPercent(${perct})"]`)?.classList.add('active');
+                    setStopByPercent(perct, true);
+                    const customBtn = document.querySelector('.sl-chipbar .custom');
+                    customBtn.textContent = '0%';
+                    customBtn.classList.add('hide');
+                    customBtn.classList.remove('active');
+                } else {
+                    el('slAuto').textContent = `Custom: -${slPct}%`;
+                    const customBtn = document.querySelector('.sl-chipbar .custom');
+                    customBtn.textContent = `-${slPct}%`;
+                    customBtn.classList.remove('hide');
+                    customBtn.classList.add('active');
+                }
+            }
+
+            if (entry && target) {
+                const tgtPct = parseFloat(((target - entry) / entry * 100).toFixed(2));
+                let perct = tgtRange.find(v => v == tgtPct);
+                if (perct) {
+                    document.querySelector(`button[onclick="setTargetByRR(${perct})"]`)?.classList.add('active');
+                    setTargetByRR(perct, true);
+                    const customBtn = document.querySelector('.tgt-chipbar .custom');
+                    customBtn.textContent = '0';
+                    customBtn.classList.add('hide');
+                    customBtn.classList.remove('active');
+                } else {
+                    el('tgtAuto').textContent = `Custom: +${tgtPct}%`;
+                    const customBtn = document.querySelector('.tgt-chipbar .custom');
+                    customBtn.textContent = tgtPct;
+                    customBtn.classList.remove('hide');
+                    customBtn.classList.add('active');
+                }
+            }
+        }
+
+        // ----- Core calculation -----
+        function calculate(type) {
+            // Sync settings from inputs
+            currentSettings.investAmount = +el('investAmount').value || 0;
+            currentSettings.leverage = +el('leverage').value || 1;
+            currentSettings.slippage = +el('slippage').value || 0;
+            currentSettings.charges.brokerMax = +el('chg_broker_max').value || 20;
+            currentSettings.charges.brokerRate = +el('chg_broker_rate').value || 0.0003;
+            currentSettings.charges.sttSell = +el('chg_stt_sell').value || 0.00025;
+            currentSettings.charges.exchange = +el('chg_exchange').value || 0.0000345;
+            currentSettings.charges.gst = +el('chg_gst').value || 0.18;
+            currentSettings.charges.stampBuy = +el('chg_stamp_buy').value || 0.00003;
+            currentSettings.charges.sebi = +el('chg_sebi').value || 0.000001;
+
+            const entry = +el('entry').value;
+            const stop = +el('stop').value;
+            const target = +el('target').value;
+
+            if (!entry || !stop || !target) {
+                if (type == "submit") showAlert('Please enter stock price, stop loss, and target', 'warning');
+                return;
+            }
+
+            if (!(stop < entry && entry < target)) {
+                if (type == "submit") showAlert('Invalid setup: Stop Loss should be < Entry Price < Target', 'danger');
+                return;
+            }
+
+            // Calculate quantity based on investment amount
+            const qtyManual = +el('qtyManual').value || 0;
+            let qty;
+
+            if (qtyManual > 0) {
+                qty = qtyManual;
+            } else {
+                // Calculate max quantity possible with investment amount and leverage
+                const maxPositionValue = currentSettings.investAmount * currentSettings.leverage;
+                qty = Math.floor(maxPositionValue / entry);
+            }
+
+            if (qty <= 0) {
+                if (type == "submit") showAlert('Quantity calculated as 0. Increase investment amount or check leverage.', 'warning');
+                clearOutputs();
+                return;
+            }
+
+            // Check if position exceeds available capital
+            const positionValue = entry * qty;
+            const requiredMargin = positionValue / currentSettings.leverage;
+
+            if (requiredMargin > currentSettings.investAmount) {
+                const maxAffordableQty = Math.floor((currentSettings.investAmount * currentSettings.leverage) / entry);
+                if (type == "submit") showAlert(`Max affordable quantity: ${maxAffordableQty}. Current: ${qty}`, 'warning');
+            }
+
+            // Execution with slippage
+            const buyExec = entry + currentSettings.slippage;
+            const sellTargetExec = Math.max(0, target - currentSettings.slippage);
+            const sellStopExec = Math.max(0, stop - currentSettings.slippage);
+
+            // Calculate charges for both scenarios
+            const chgTarget = calcCharges(buyExec, sellTargetExec, qty);
+            const chgStop = calcCharges(buyExec, sellStopExec, qty);
+
+            // Calculate P&L
+            const grossTarget = (sellTargetExec - buyExec) * qty;
+            const grossStop = (sellStopExec - buyExec) * qty;
+            const netTarget = grossTarget - chgTarget.total;
+            const netStop = grossStop - chgStop.total;
+
+            const posVal = entry * qty;
+            const availableMargin = currentSettings.investAmount - (posVal / currentSettings.leverage);
+            const be = qty > 0 ? buyExec + (chgTarget.total / qty) : entry;
+            const rr = (netStop !== 0) ? Math.abs(netTarget / Math.abs(netStop)) : 0;
+
+            // Risk checks and alerts
+            const alerts = [];
+            const riskPct = ((entry - stop) / entry * 100);
+
+            if (riskPct > 3) {
+                alerts.push(['warning', '⚠️ Stop loss > 3% - High risk trade']);
+            }
+            if (requiredMargin > currentSettings.investAmount * 0.9) {
+                // alerts.push(['warning','💰 Using >90% of capital - Consider reducing position']);
+            }
+            if (availableMargin < 500) {
+                // alerts.push(['danger','🚨 Low margin remaining - Risk of margin call']);
+            }
+
+            renderAlerts(alerts);
+
+            // Update outputs
+            el('out_qty').textContent = fmt0(qty);
+            el('out_pos').textContent = fmt2(posVal);
+            el('out_margin').textContent = fmt2(Math.max(0, availableMargin));
+            el('out_net_target').textContent = fmt2(netTarget);
+            el('out_net_sl').textContent = fmt2(Math.abs(netStop));
+            el('out_rr').textContent = qty > 0 ? `1:${fmt2(rr)}` : '—';
+            el('out_be').textContent = fmt2(be);
+            el('out_chg').textContent = fmt2(chgTarget.total);
+
+            updateChipBarActive();
+
+            buildSimulation(entry, qty, buyExec);
+        }
+
+        function clearOutputs() {
+            el('out_qty').textContent = '0';
+            el('out_pos').textContent = '0';
+            el('out_margin').textContent = '0';
+            el('out_net_target').textContent = '0';
+            el('out_net_sl').textContent = '0';
+            el('out_rr').textContent = '—';
+            el('out_be').textContent = '0';
+            el('out_chg').textContent = '0';
+            document.querySelector('#simTable tbody').innerHTML = '';
+        }
+
+        function buildSimulation(entry, qty, buyExec) {
+            const tbody = document.querySelector('#simTable tbody');
+            tbody.innerHTML = '';
+            const moves = [-5, -3, -2, -1, 0, 1, 2, 3, 5];
+
+            moves.forEach(pct => {
+                const movedPrice = +(entry * (1 + pct / 100)).toFixed(2);
+                const sellPx = Math.max(0, movedPrice - currentSettings.slippage);
+                const charges = calcCharges(buyExec, sellPx, qty);
+                const gross = (sellPx - buyExec) * qty;
+                const net = gross - charges.total;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td>${pct > 0 ? '+' : ''}${pct}%</td>
+          <td>₹${fmt2(movedPrice)}</td>
+          <td>${gross >= 0 ? '+' : ''}₹${fmt2(gross)}</td>
+          <td>₹${fmt2(charges.total)}</td>
+          <td style="font-weight:700; ${net >= 0 ? 'color:var(--success)' : 'color:var(--danger)'}">${net >= 0 ? '+' : ''}₹${fmt2(net)}</td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function setStopByPercent(percent, customCall) {
+            const entry = +el('entry').value;
+            if (!entry) return;
+
+            const newStop = (entry * (1 - percent / 100)).toFixed(2);
+            el('slAuto').textContent = `${percent == 1 ? 'Auto' : 'Manual'}: -${percent}%`;
+
+            // Update active chip
+            if (!customCall) {
+                el('stop').value = parseFloat(newStop);
+                document.querySelectorAll('.sl-chipbar button').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                calculate();
+            }
+
+        }
+
+        function setTargetByRR(ratio, customCall) {
+            const entry = +el('entry').value;
+            const stop = +el('stop').value;
+            if (!(entry && stop)) return;
+
+            const risk = entry - stop;
+            const newTarget = (entry + risk * ratio).toFixed(2);
+            el('tgtAuto').textContent = `${ratio == 2 ? 'Auto' : 'Manual'}: 1:${ratio}`;
+
+            // Update active chip
+            if (!customCall) {
+                el('target').value = parseFloat(newTarget);
+                document.querySelectorAll('.tgt-chipbar button').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                calculate();
+            }
+
+        }
+
+        function renderAlerts(list) {
+            const wrap = el('alerts');
+            wrap.innerHTML = '';
+            list.forEach(([type, msg]) => {
+                const d = document.createElement('div');
+                d.className = `alert alert-${type}`;
+                d.textContent = msg;
+                wrap.appendChild(d);
+            });
+        }
+
+        function showAlert(message, type) {
+            const box = document.createElement('div');
+            box.className = `alert alert-${type}`;
+            box.style.position = 'fixed';
+            box.style.top = '20px';
+            box.style.right = '20px';
+            box.style.zIndex = 9999;
+            box.style.minWidth = '300px';
+            box.style.maxWidth = '400px';
+            box.textContent = message;
+            document.body.appendChild(box);
+            setTimeout(() => box.remove(), 3000);
+        }
+
+        function resetForm() {
+            // Reset to defaults
+            el('investAmount').value = 5000;
+            el('entry').value = '';
+            el('stop').value = '';
+            el('target').value = '';
+            el('leverage').value = 1;
+            el('slippage').value = 0.05;
+            el('qtyManual').value = '';
+
+            // Reset charges to defaults
+            el('chg_broker_max').value = 20;
+            el('chg_broker_rate').value = 0.0003;
+            el('chg_stt_sell').value = 0.00025;
+            el('chg_exchange').value = 0.0000345;
+            el('chg_gst').value = 0.18;
+            el('chg_stamp_buy').value = 0.00003;
+            el('chg_sebi').value = 0.000001;
+
+            // Reset indicators
+            el('slAuto').textContent = 'Auto: -1%';
+            el('tgtAuto').textContent = 'Auto: 1:2 RR';
+
+            // Reset active states
+            document.querySelectorAll('button.active').forEach(btn => btn.classList.remove('active'));
+
+            currentSettings.investAmount = 5000;
+            currentSettings.leverage = 1;
+            currentSettings.slippage = 0.05;
+
+            calculate();
+        }
+
+        // ----- Initialize app -----
+        function init() {
+            // Set initial values
+            el('investAmount').value = currentSettings.investAmount;
+            el('leverage').value = currentSettings.leverage;
+            el('slippage').value = currentSettings.slippage;
+
+            // Set charge defaults
+            el('chg_broker_max').value = currentSettings.charges.brokerMax;
+            el('chg_broker_rate').value = currentSettings.charges.brokerRate;
+            el('chg_stt_sell').value = currentSettings.charges.sttSell;
+            el('chg_exchange').value = currentSettings.charges.exchange;
+            el('chg_gst').value = currentSettings.charges.gst;
+            el('chg_stamp_buy').value = currentSettings.charges.stampBuy;
+            el('chg_sebi').value = currentSettings.charges.sebi;
+        }
+
+        // Boot the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
